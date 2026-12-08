@@ -1893,6 +1893,39 @@ zabbix_export:
             - tag: short_request
             - tag: webservice
               value: dataselect
+        - uuid: e2da59153c604b2596805dc845f24b62
+          name: 'seedpsd application.wadl'
+          type: TRAP
+          key: psd.application.wadl
+          history: 62d
+          trends: 1000d
+          allowed_hosts: 0.0.0.0/0
+          tags:
+            - tag: application.wadl
+            - tag: webservice
+              value: seedpsd
+        - uuid: 5ad122926d6a45f394888a7e6ad16ca3
+          name: 'seedpsd healthcheck'
+          type: TRAP
+          key: psd.healthcheck
+          history: 62d
+          trends: 1000d
+          allowed_hosts: 0.0.0.0/0
+          tags:
+            - tag: healthcheck
+            - tag: webservice
+              value: seedpsd
+        - uuid: 2c1d008d400644bfa97d844941e22cb5
+          name: 'seedpsd short request'
+          type: TRAP
+          key: psd.short_request
+          history: 62d
+          trends: 1000d
+          allowed_hosts: 0.0.0.0/0
+          tags:
+            - tag: short_request
+            - tag: webservice
+              value: seedpsd
         - uuid: 085151732e2640a682ef23ff8e07a94c
           name: 'station application.wadl'
           type: TRAP
