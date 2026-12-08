@@ -89,6 +89,7 @@ def check_webservice(
         }
 
         url = f"{url}?{urlencode(params, safe=':')}"
+        result["url"] = url
 
     start = time.monotonic()
 
@@ -150,7 +151,7 @@ def run_task(node, endpoint, online_check):
 
         result1 = check_webservice(url)
         result1["node"] = node
-        result1["test"] = service_to_zbx(service) + ".healthcheck_v4"
+        result1["test"] = service_to_zbx(service) + ".healthcheck"
         after_task(result1)
 
         result2 = check_webservice(url, online_check)
