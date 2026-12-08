@@ -26,7 +26,7 @@ SEPARATOR = "=" * 50
 
 SERVICES = os.getenv(
     "SERVICES",
-    "fdsnws/availability/1,fdsnws/dataselect/1,fdsnws/station/1,eidaws/wfcatalog/1",
+    "fdsnws/availability/1,fdsnws/dataselect/1,fdsnws/station/1,eidaws/wfcatalog/1,eidaws/psd/1",
 ).split(",")
 
 
