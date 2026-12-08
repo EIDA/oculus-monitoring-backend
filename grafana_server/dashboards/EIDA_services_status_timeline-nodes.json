@@ -5,8 +5,8 @@
     "name": "fo9qtqh",
     "namespace": "default",
     "uid": "cd6f5fc0-c168-4d2d-a864-92c3d0bf38e2",
-    "resourceVersion": "1795613839437005",
-    "generation": 2,
+    "resourceVersion": "1796742292710985",
+    "generation": 3,
     "creationTimestamp": "2026-11-25T13:29:35Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "4387250060660736"
@@ -15,7 +15,7 @@
       "grafana.app/createdBy": "user:fg5dc0zqazzeoa",
       "grafana.app/saved-from-ui": "Grafana v13.3.1 (da3aa3ff57)",
       "grafana.app/updatedBy": "user:cg5dbty3zn3eob",
-      "grafana.app/updatedTimestamp": "2026-11-25T13:37:19Z"
+      "grafana.app/updatedTimestamp": "2026-12-08T15:04:52Z"
     }
   },
   "spec": {
@@ -47,7 +47,7 @@
         "kind": "Panel",
         "spec": {
           "id": 1,
-          "title": "dataselect healthcheck v4",
+          "title": "dataselect healthcheck",
           "description": "",
           "links": [],
           "data": {
@@ -78,7 +78,7 @@
                           "filter": "/.*/"
                         },
                         "item": {
-                          "filter": "dataselect healthcheck v4"
+                          "filter": "dataselect healthcheck"
                         },
                         "itemTag": {
                           "filter": "healthcheck"
@@ -298,7 +298,7 @@
         "kind": "Panel",
         "spec": {
           "id": 2,
-          "title": "station healthcheck v4",
+          "title": "station healthcheck",
           "description": "",
           "links": [],
           "data": {
@@ -329,7 +329,7 @@
                           "filter": "/.*/"
                         },
                         "item": {
-                          "filter": "station healthcheck v4"
+                          "filter": "station healthcheck"
                         },
                         "itemTag": {
                           "filter": "healthcheck"
@@ -549,7 +549,7 @@
         "kind": "Panel",
         "spec": {
           "id": 3,
-          "title": "availability healthcheck v4",
+          "title": "availability healthcheck",
           "description": "",
           "links": [],
           "data": {
@@ -580,7 +580,7 @@
                           "filter": "/.*/"
                         },
                         "item": {
-                          "filter": "availability healthcheck v4"
+                          "filter": "availability healthcheck"
                         },
                         "itemTag": {
                           "filter": "healthcheck"
@@ -800,7 +800,7 @@
         "kind": "Panel",
         "spec": {
           "id": 4,
-          "title": "wfcatalog healthcheck v4",
+          "title": "wfcatalog healthcheck",
           "description": "",
           "links": [],
           "data": {
@@ -831,7 +831,258 @@
                           "filter": "/.*/"
                         },
                         "item": {
-                          "filter": "wfcatalog healthcheck v4"
+                          "filter": "wfcatalog healthcheck"
+                        },
+                        "itemTag": {
+                          "filter": "healthcheck"
+                        },
+                        "macro": {
+                          "filter": ""
+                        },
+                        "options": {
+                          "count": false,
+                          "disableDataAlignment": true,
+                          "showDisabledItems": false,
+                          "skipEmptyValues": false,
+                          "useTrends": "false",
+                          "useZabbixValueMapping": false
+                        },
+                        "proxy": {
+                          "filter": ""
+                        },
+                        "queryType": "0",
+                        "resultFormat": "time_series",
+                        "schema": 13,
+                        "table": {
+                          "skipEmptyValues": false
+                        },
+                        "tags": {
+                          "filter": ""
+                        },
+                        "textFilter": "",
+                        "trigger": {
+                          "filter": ""
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "^(.*):.*$",
+                      "renamePattern": "$1"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {},
+                      "includeByName": {},
+                      "indexByName": {
+                        "BGR": 1,
+                        "BGS": 2,
+                        "EPOSFR": 3,
+                        "ETH": 4,
+                        "GEOFON": 5,
+                        "ICGC": 6,
+                        "IGN": 7,
+                        "INGV": 8,
+                        "KOERI": 9,
+                        "LMU": 10,
+                        "NIEP": 11,
+                        "NOA": 12,
+                        "ODC": 13,
+                        "Time": 0,
+                        "UIB-NORSAR": 14
+                      },
+                      "renameByName": {
+                        "ETH": "",
+                        "Time": ""
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {
+                "maxDataPoints": 100000
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "state-timeline",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "alignValue": "left",
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "mergeValues": true,
+                "rowHeight": 0.9,
+                "showValue": "auto",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "200": {
+                          "text": "OK",
+                          "color": "green",
+                          "index": 0
+                        },
+                        "201": {
+                          "color": "yellow",
+                          "index": 1
+                        },
+                        "204": {
+                          "text": "No Content",
+                          "color": "yellow",
+                          "index": 2
+                        },
+                        "301": {
+                          "text": "Moved Permanently",
+                          "color": "yellow",
+                          "index": 3
+                        },
+                        "302": {
+                          "text": "Found",
+                          "color": "dark-green",
+                          "index": 4
+                        },
+                        "400": {
+                          "text": "Bad Request",
+                          "color": "dark-orange",
+                          "index": 5
+                        },
+                        "401": {
+                          "text": "Unauthorized",
+                          "color": "dark-orange",
+                          "index": 6
+                        },
+                        "403": {
+                          "text": "Forbidden",
+                          "color": "dark-orange",
+                          "index": 7
+                        },
+                        "404": {
+                          "text": "Not Found",
+                          "color": "yellow",
+                          "index": 8
+                        },
+                        "408": {
+                          "text": "Request Timeout",
+                          "color": "dark-red",
+                          "index": 9
+                        },
+                        "500": {
+                          "text": "Internal Server Error",
+                          "color": "dark-red",
+                          "index": 10
+                        },
+                        "502": {
+                          "text": "Bad Gateway",
+                          "color": "dark-red",
+                          "index": 11
+                        },
+                        "503": {
+                          "text": "Service Unavailable",
+                          "color": "dark-red",
+                          "index": 12
+                        }
+                      }
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "continuous-GrYlRd"
+                  },
+                  "custom": {
+                    "axisPlacement": "hidden",
+                    "fillOpacity": 70,
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineWidth": 0,
+                    "spanNulls": false
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "seedpsd healthcheck",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "alexanderzobnin-zabbix-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "ag5dc60t4iha8f"
+                      },
+                      "spec": {
+                        "application": {
+                          "filter": ""
+                        },
+                        "countTriggersBy": "",
+                        "evaltype": "0",
+                        "functions": [],
+                        "group": {
+                          "filter": "$EIDA_NODES"
+                        },
+                        "host": {
+                          "filter": "/.*/"
+                        },
+                        "item": {
+                          "filter": "seedpsd healthcheck"
                         },
                         "itemTag": {
                           "filter": "healthcheck"
@@ -1074,7 +1325,7 @@
               "height": 5,
               "element": {
                 "kind": "ElementReference",
-                "name": "panel-2"
+                "name": "panel-3"
               }
             }
           },
@@ -1087,7 +1338,7 @@
               "height": 5,
               "element": {
                 "kind": "ElementReference",
-                "name": "panel-3"
+                "name": "panel-2"
               }
             }
           },
@@ -1101,6 +1352,19 @@
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-4"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 20,
+              "width": 24,
+              "height": 5,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-5"
               }
             }
           }
