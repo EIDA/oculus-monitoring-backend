@@ -38,15 +38,15 @@ zabbix_export:
                 last(/Template webservices/availability.healthcheck)<>200
                 and
                 last(/Template webservices/availability.healthcheck,#2)<>200
-              name: 'availability healtcheck'
+              name: 'availability healthcheck'
               event_name: 'Availability is not accessible, return code {ITEM.VALUE}'
               priority: AVERAGE
               description: 'test request: https://{$ENDPOINT}/fdsnws/availability/1/'
               manual_close: 'YES'
               tags:
-                - tag: healtcheck
+                - tag: healthcheck
                 - tag: webservice
-                  value: availability_v4
+                  value: availability
         - uuid: 9638ce7206dd432da9a3580498ecdb63
           name: 'availability short request'
           type: TRAP
@@ -251,15 +251,15 @@ zabbix_export:
                 last(/Template webservices/dataselect.healthcheck)<>200
                 and
                 last(/Template webservices/dataselect.healthcheck,#2)<>200
-              name: 'dataselect healtcheck'
+              name: 'dataselect healthcheck'
               event_name: 'Dataselect is not accessible, return code {ITEM.VALUE}'
               priority: AVERAGE
               description: 'test request: https://{$ENDPOINT}/fdsnws/dataselect/1/'
               manual_close: 'YES'
               tags:
-                - tag: healtcheck
+                - tag: healthcheck
                 - tag: webservice
-                  value: dataselect_v4
+                  value: dataselect
         - uuid: f644f6105b074366a2b407bddf65a28d
           name: 'dataselect short request'
           type: TRAP
@@ -271,7 +271,129 @@ zabbix_export:
             - tag: short_request
             - tag: webservice
               value: dataselect
-        - uuid: e2da59153c604b2596805dc845f24b62
+        - uuid: d62af588b94942d38929e1b201b7ecba
+          name: 'legacy_availability healthcheck'
+          type: HTTP_AGENT
+          key: legacy_availability.healthcheck_
+          delay: 5m
+          history: 50d
+          trends: 1000d
+          status: DISABLED
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '^HTTP/[\d.]+ (\d+)'
+                - \1
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '999'
+          timeout: 1m
+          url: 'https://{$ENDPOINT}/fdsnws/availability/1/'
+          status_codes: ''
+          headers:
+            - name: User-agent
+              value: oculus-monitor
+          retrieve_mode: HEADERS
+          tags:
+            - tag: healthcheck
+            - tag: webservice
+              value: legacy_availability
+        - uuid: 4d2c06140e994c71b2bb96f7e9aa58ba
+          name: 'legacy_dataselect healthcheck'
+          type: HTTP_AGENT
+          key: legacy_dataselect.healthcheck
+          delay: 3m
+          history: 50d
+          trends: 1000d
+          status: DISABLED
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '^HTTP/[\d.]+ (\d+)'
+                - \1
+          timeout: 1m
+          url: 'https://{$ENDPOINT}/fdsnws/dataselect/1/'
+          status_codes: ''
+          headers:
+            - name: User-agent
+              value: oculus-monitor
+          retrieve_mode: HEADERS
+          tags:
+            - tag: healthcheck
+            - tag: webservice
+              value: legacy_dataselect
+        - uuid: e79ed8a36d2249bda0444913e05721fb
+          name: 'legacy_seedpsd healthcheck'
+          type: HTTP_AGENT
+          key: legacy_seedpsd.healthcheck
+          delay: 3m
+          history: 50d
+          trends: 1000d
+          status: DISABLED
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '^HTTP/[\d.]+ (\d+)'
+                - \1
+          timeout: 1m
+          url: 'https://{$ENDPOINT}/eidaws/psd/1/'
+          status_codes: ''
+          headers:
+            - name: User-agent
+              value: oculus-monitor
+          retrieve_mode: HEADERS
+          tags:
+            - tag: healthcheck
+            - tag: webservice
+              value: legacy_seedpsd
+        - uuid: 705a0eaf6e134511a1d211302f3def97
+          name: 'legacy_station healthcheck'
+          type: HTTP_AGENT
+          key: legacy_station.healthcheck
+          delay: 3m
+          history: 50d
+          trends: 1000d
+          status: DISABLED
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '^HTTP/[\d.]+ (\d+)'
+                - \1
+          timeout: 1m
+          url: 'https://{$ENDPOINT}/fdsnws/station/1/'
+          status_codes: ''
+          headers:
+            - name: User-agent
+              value: oculus-monitor
+          retrieve_mode: HEADERS
+          tags:
+            - tag: healthcheck
+            - tag: webservice
+              value: legacy_station
+        - uuid: ad50cdc210ba42a3a14a0419b29c8344
+          name: 'legacy_wfcatalog healthcheck'
+          type: HTTP_AGENT
+          key: legacy_wfcatalog.healthcheck
+          delay: 3m
+          history: 50d
+          trends: 1000d
+          status: DISABLED
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '^HTTP/[\d.]+ (\d+)'
+                - \1
+          timeout: 1m
+          url: 'https://{$ENDPOINT}/eidaws/wfcatalog/1/'
+          status_codes: ''
+          headers:
+            - name: User-agent
+              value: oculus-monitor
+          retrieve_mode: HEADERS
+          tags:
+            - tag: healthcheck
+            - tag: webservice
+              value: legacy_wfcatalog
+        - uuid: 1db3f07c253943b0b9dd4b4793648102
           name: 'seedpsd application.wadl'
           type: TRAP
           key: psd.application.wadl
@@ -282,7 +404,7 @@ zabbix_export:
             - tag: application.wadl
             - tag: webservice
               value: seedpsd
-        - uuid: 5ad122926d6a45f394888a7e6ad16ca3
+        - uuid: 0129838610724b31afa46d933ea57e0a
           name: 'seedpsd healthcheck'
           type: TRAP
           key: psd.healthcheck
@@ -293,7 +415,22 @@ zabbix_export:
             - tag: healthcheck
             - tag: webservice
               value: seedpsd
-        - uuid: 2c1d008d400644bfa97d844941e22cb5
+          triggers:
+            - uuid: 68478a12477a482d8e47466e710681e6
+              expression: |
+                last(/Template webservices/psd.healthcheck)<>200
+                and
+                last(/Template webservices/psd.healthcheck,#2)<>200
+              name: 'seedpsd healthcheck'
+              event_name: 'Seedpsd is not accessible, return code {ITEM.VALUE}'
+              priority: AVERAGE
+              description: 'test request: https://{$ENDPOINT}/eidaws/psd/1'
+              manual_close: 'YES'
+              tags:
+                - tag: healthcheck
+                - tag: webservice
+                  value: seedpsd
+        - uuid: 1b067898177c486da34e370cb3536251
           name: 'seedpsd short request'
           type: TRAP
           key: psd.short_request
@@ -315,21 +452,6 @@ zabbix_export:
             - tag: application.wadl
             - tag: webservice
               value: station
-          triggers:
-            - uuid: df43548414fa4ea1bff15c881fc69e92
-              expression: |
-                last(/Template webservices/station.application.wadl)<>200
-                and
-                last(/Template webservices/station.application.wadl,#2)<>200
-              name: 'station healtcheck'
-              event_name: 'Station is not accessible, return code {ITEM.VALUE}'
-              priority: AVERAGE
-              description: 'test request: https://{$ENDPOINT}/fdsnws/station/1/'
-              manual_close: 'YES'
-              tags:
-                - tag: healtcheck
-                - tag: webservice
-                  value: station_v4
         - uuid: 712bbb97d0c447c2a868f276ccc28bc8
           name: 'station healthcheck'
           type: TRAP
@@ -341,6 +463,21 @@ zabbix_export:
             - tag: healthcheck
             - tag: webservice
               value: station
+          triggers:
+            - uuid: df43548414fa4ea1bff15c881fc69e92
+              expression: |
+                last(/Template webservices/station.healthcheck)<>200
+                and
+                last(/Template webservices/station.healthcheck,#2)<>200
+              name: 'station healthcheck'
+              event_name: 'Station is not accessible, return code {ITEM.VALUE}'
+              priority: AVERAGE
+              description: 'test request: https://{$ENDPOINT}/fdsnws/station/1/'
+              manual_close: 'YES'
+              tags:
+                - tag: healthcheck
+                - tag: webservice
+                  value: station
         - uuid: be427995642946748a4ccb535edb6519
           name: 'station short request'
           type: TRAP
@@ -380,15 +517,15 @@ zabbix_export:
                 last(/Template webservices/wfcatalog.healthcheck)<>200
                 and
                 last(/Template webservices/wfcatalog.healthcheck,#2)<>200
-              name: 'wfcatalog healtcheck'
+              name: 'wfcatalog healthcheck'
               event_name: 'WFcatalog is not accessible, return code {ITEM.VALUE}'
               priority: AVERAGE
               description: 'test request: https://{$ENDPOINT}/eidaws/wfcatalog/1/'
               manual_close: 'YES'
               tags:
-                - tag: healtcheck
+                - tag: healthcheck
                 - tag: webservice
-                  value: wfcatalog_v4
+                  value: wfcatalog
         - uuid: 6fcaab56c1e14a4c917a503b481018c6
           name: 'wfcatalog short request'
           type: TRAP
@@ -398,6 +535,177 @@ zabbix_export:
           allowed_hosts: 0.0.0.0/0
           tags:
             - tag: short_request
+            - tag: webservice
+              value: wfcatalog
+      httptests:
+        - uuid: 32b3e3d018b2423c899d92878cbe3567
+          name: availability
+          delay: 1d
+          headers:
+            - name: User-agent
+              value: oculus-monitor
+          status: DISABLED
+          steps:
+            - name: 'availability short request'
+              url: 'https://{$ENDPOINT}/fdsnws/availability/1/'
+              query_fields:
+                - name: net
+                  value: '{$ONLINECHECK_NET}'
+                - name: sta
+                  value: '{$ONLINECHECK_STA}'
+                - name: loc
+                  value: '{$ONLINECHECK_LOC}'
+                - name: cha
+                  value: '{$ONLINECHECK_CHA}'
+                - name: start
+                  value: '{$ONLINECHECK_START}'
+                - name: end
+                  value: '{$ONLINECHECK_END}'
+              retrieve_mode: HEADERS
+              timeout: 1m
+              status_codes: '200'
+            - name: 'availability application.wadl'
+              url: 'https://{$ENDPOINT}/fdsnws/availability/1/application.wadl'
+              follow_redirects: 'NO'
+              timeout: 1m
+              required: '<application'
+              status_codes: '200'
+          tags:
+            - tag: webservice
+              value: availability
+        - uuid: dfcb1e93f5c9489598c189e82f523833
+          name: dataselect
+          delay: 1d
+          headers:
+            - name: User-agent
+              value: oculus-monitor
+          status: DISABLED
+          steps:
+            - name: 'dataselect short request'
+              url: 'https://{$ENDPOINT}/fdsnws/dataselect/1/query'
+              query_fields:
+                - name: net
+                  value: '{$ONLINECHECK_NET}'
+                - name: sta
+                  value: '{$ONLINECHECK_STA}'
+                - name: cha
+                  value: '{$ONLINECHECK_CHA}'
+                - name: loc
+                  value: '{$ONLINECHECK_LOC}'
+                - name: start
+                  value: '{$ONLINECHECK_START}'
+                - name: end
+                  value: '{$ONLINECHECK_END}'
+              retrieve_mode: HEADERS
+              timeout: 1m
+              status_codes: '200'
+            - name: 'dataselect application.wadl'
+              url: 'https://{$ENDPOINT}/fdsnws/dataselect/1/application.wadl'
+              follow_redirects: 'NO'
+              timeout: 1m
+              required: '<application'
+              status_codes: '200'
+          tags:
+            - tag: webservice
+              value: dataselect
+        - uuid: b48a6247f35c4a65860de1b4f4633c17
+          name: seedpsd
+          delay: 1d
+          status: DISABLED
+          steps:
+            - name: 'seedpsd short request'
+              url: 'https://{$ENDPOINT}/eidaws/psd/1/value'
+              query_fields:
+                - name: net
+                  value: '{$ONLINECHECK_NET}'
+                - name: sta
+                  value: '{$ONLINECHECK_STA}'
+                - name: cha
+                  value: '{$ONLINECHECK_CHA}'
+                - name: loc
+                  value: '{$ONLINECHECK_LOC}'
+                - name: start
+                  value: '{$ONLINECHECK_START}'
+                - name: end
+                  value: '{$ONLINECHECK_END}'
+              retrieve_mode: HEADERS
+              timeout: 1m
+              status_codes: '200'
+            - name: 'seedpsd application.wadl'
+              url: 'https://{$ENDPOINT}/eidaws/psd/1/application.wadl'
+              follow_redirects: 'NO'
+              timeout: 1m
+              required: '<application'
+              status_codes: '200'
+          tags:
+            - tag: webservice
+              value: seedpsd
+        - uuid: 81e6f10b63214e2cba9dbe5fabd2626e
+          name: station
+          delay: 1d
+          headers:
+            - name: User-agent
+              value: oculus-monitor
+          status: DISABLED
+          steps:
+            - name: 'station short request'
+              url: 'https://{$ENDPOINT}/fdsnws/station/1/query'
+              query_fields:
+                - name: net
+                  value: '{$ONLINECHECK_NET}'
+                - name: sta
+                  value: '{$ONLINECHECK_STA}'
+                - name: loc
+                  value: '{$ONLINECHECK_LOC}'
+                - name: cha
+                  value: '{$ONLINECHECK_CHA}'
+                - name: level
+                  value: response
+              retrieve_mode: HEADERS
+              timeout: 1m
+              status_codes: '200'
+            - name: 'station application.wadl'
+              url: 'https://{$ENDPOINT}/fdsnws/station/1/application.wadl'
+              follow_redirects: 'NO'
+              timeout: 1m
+              required: '<application'
+              status_codes: '200'
+          tags:
+            - tag: webservice
+              value: station
+        - uuid: a5d4964d6ad84e44829dbb8dddef25cc
+          name: wfcatalog
+          delay: 1d
+          headers:
+            - name: User-agent
+              value: oculus-monitor
+          status: DISABLED
+          steps:
+            - name: 'wfcatalog short request'
+              url: 'https://{$ENDPOINT}/eidaws/wfcatalog/1/query'
+              query_fields:
+                - name: net
+                  value: '{$ONLINECHECK_NET}'
+                - name: sta
+                  value: '{$ONLINECHECK_STA}'
+                - name: loc
+                  value: '{$ONLINECHECK_LOC}'
+                - name: cha
+                  value: '{$ONLINECHECK_CHA}'
+                - name: start
+                  value: '{$ONLINECHECK_START}'
+                - name: end
+                  value: '{$ONLINECHECK_END}'
+              retrieve_mode: HEADERS
+              timeout: 1m
+              status_codes: '200'
+            - name: 'wfcatalog application.wadl'
+              url: 'https://{$ENDPOINT}/eidaws/wfcatalog/1/application.wadl'
+              follow_redirects: 'NO'
+              timeout: 1m
+              required: '<application'
+              status_codes: '200'
+          tags:
             - tag: webservice
               value: wfcatalog
       macros:
