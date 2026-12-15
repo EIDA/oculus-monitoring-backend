@@ -1,8 +1,10 @@
+# Copyright (C) 2026 by EIDA
+
 # /// script
-# requires-python = "==3.12"
+# requires-python = "==3.15"
 # dependencies = [
 #     "eida-consistency==0.7.1",
-#     "zabbix-utils==2.0.4",
+#     "zabbix-utils==2.0.5",
 #     "pyyaml",
 #     "setuptools<82",
 # ]
@@ -26,16 +28,14 @@ MAX_WORKERS = int(os.getenv("MAX_WORKER", "4"))
 SKIP_NODES = os.getenv("SKIP_NODES", "IGN").split(",")
 ZABBIX_SERVER = os.getenv("ZABBIX_SERVER", "localhost")
 ZABBIX_PORT = int(os.getenv("ZABBIX_PORT", "10051"))
+REPORTS_DIR = os.getenv("REPORTS_DIR", "/scratch/reports")
 
 # config logging
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-handler = logging.StreamHandler()
-handler.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
-logger.addHandler(handler)
+logging.basicConfig(level=logging.DEBUG)
+# logging.getLogger("eida_consistency.runner").setLevel(logging.WARNING)
 
 
-# TODO ajouter emplacement dans .env
 def get_eida_nodes_directory():
     """get the local eida_nodes directory path"""
     nodes_dir = Path(__file__).parent / "eida_nodes"
@@ -50,7 +50,7 @@ def get_eida_nodes_directory():
 
 def get_reports_directory(node_name):
     """get or create the reports directory for a specific node"""
-    reports_dir = Path("/scratch") / "reports" / node_name
+    reports_dir = Path(REPORTS_DIR) / node_name
     reports_dir.mkdir(parents=True, exist_ok=True)
     return reports_dir
 
@@ -77,8 +77,12 @@ def list_nodes():
 def run_eida_consistency(node, epochs, duration):
     """run eida-consistency unsing python API"""
     try:
-        logger.info("running consistency check for node: %s", node)
-        logger.info("parameters: epochs=%s, duration=%s", epochs, duration)
+        logger.info(
+            "running consistency check for node: %s, epochs=%s, duration=%s",
+            node,
+            epochs,
+            duration,
+        )
 
         # runcheck for a specific node and get the report path
         report_path = run_consistency_check(node=node, epochs=epochs, duration=duration)
@@ -112,7 +116,7 @@ def store_reports(node_name, temp_report_path):
             shutil.move(str(md_file), str(reports_dir / md_file.name))
             logger.info("MD report stored at: %s", reports_dir / md_file.name)
 
-    except (FileNotFoundError, OSError):
+    except FileNotFoundError, OSError:
         logger.exception("error storing reports for %s", node_name)
         return None
     else:
@@ -134,12 +138,12 @@ def send_to_zabbix(hostname, report_path):
         score = json_content.get("summary", {}).get("score")
 
         if score is None:
-            logger.warning("score not found i, JSOn summary")
+            logger.warning("score not found in JSOn summary")
 
         # connect to zbx server
         sender = Sender(server=ZABBIX_SERVER, port=ZABBIX_PORT)
 
-        logger.info("sending data ton zabbix for host: %s", hostname)
+        logger.info("sending data to zabbix for host: %s", hostname)
 
         # create items
         items = [
@@ -159,7 +163,7 @@ def send_to_zabbix(hostname, report_path):
         if response.failed > 0:
             logger.error("failed: %s items", response.failed)
             return False
-    except (FileNotFoundError, json.JSONDecodeError, ConnectionError, OSError):
+    except FileNotFoundError, json.JSONDecodeError, ConnectionError, OSError:
         logger.exception("error sending to zabbix")
         return False
     else:
@@ -167,36 +171,37 @@ def send_to_zabbix(hostname, report_path):
         return True
 
 
-def process_node(node_name, epochs, duration):
+def process_node(node, epochs, duration):
     """process one node concistency check"""
+    logger.info(
+        "running consistency check for node: %s, epochs=%s, duration=%s",
+        node,
+        epochs,
+        duration,
+    )
+    success = False
     try:
-        epochs_value = epochs
-        consistency_node_name = node_name
-
-        report_path = run_eida_consistency(
-            consistency_node_name, epochs_value, duration
-        )
-
-        if not report_path:
-            logger.error("eida-consistency check failed for %s", consistency_node_name)
-            return False
-
+        # runcheck for a specific node and get the report path
+        report_path = run_consistency_check(node=node, epochs=epochs, duration=duration)
+        success = True
+        logger.info("consitency check completed, report generated at: %s", report_path)
+        #
         # send to zabbix with original node name (EPOSFR)
-        hostname = node_name
-        logger.info("sending report to zabbix for %s", hostname)
-        zabbix_result = send_to_zabbix(hostname, report_path)
+        logger.info("sending report to zabbix for %s", node)
+        send_to_zabbix(node, report_path)
+        # store reports
+        store_reports(node, report_path)
+    except ValueError as e:
+        logger.exception("Is the node known by obspy?")
+    except Exception as e:
+        # We do not realy know what can happen in the consistency checks so ...
+        logger.exception("Unhandled error")
 
-        # store reports indepently
-        store_reports(node_name, report_path)
-
-        if not zabbix_result:
-            logger.error("failed to send to zabbix for %s", hostname)
-
-    except (FileNotFoundError, RuntimeError):
-        logger.exception("error processing node %s", node_name)
+    except FileNotFoundError, RuntimeError:
+        logger.exception("error processing node %s", node)
         return False
-    else:
-        return zabbix_result
+
+    return success
 
 
 def main():
@@ -231,7 +236,6 @@ def main():
     logger.debug("new list of nodes %s", nodes)
 
     # process nodes in parallel
-    # TODO: remplacer par process based
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = {executor.submit(process_node, n, EPOCHS, DURATION): n for n in nodes}
 
