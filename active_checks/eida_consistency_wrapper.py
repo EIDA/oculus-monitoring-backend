@@ -1,7 +1,7 @@
 # Copyright (C) 2026 by EIDA
 
 # /// script
-# requires-python = "==3.14"
+# requires-python = ">=3.14"
 # dependencies = [
 #     "eida-consistency==0.7.1",
 #     "zabbix-utils==2.0.5",
@@ -13,11 +13,11 @@ import json
 import logging
 import os
 import shutil
+import socket
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import yaml
-import zabbix
 from eida_consistency.runner import run_consistency_check
 from zabbix_utils import ItemValue, Sender
 
@@ -124,6 +124,24 @@ def store_reports(node_name, temp_report_path):
         return json_file_path
 
 
+### Zabbix interactions
+def check_zabbix_connection():
+    """check if zabbix server is reachable"""
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.settimeout(5)
+        sock.connect((ZABBIX_SERVER, ZABBIX_PORT))
+        sock.close()
+    except OSError:
+        logger.exception(
+            "cannot connect to zabbix server %s:%s", ZABBIX_SERVER, ZABBIX_PORT
+        )
+        return False
+    else:
+        logger.info("zabbix server %s:%s is reachable", ZABBIX_SERVER, ZABBIX_PORT)
+        return True
+
+
 def send_to_zabbix(hostname, report_path):
     """send results to zbx"""
     if not ZABBIX_SERVER:
@@ -169,6 +187,9 @@ def send_to_zabbix(hostname, report_path):
     else:
         logger.info("all items sent succesfully")
         return True
+
+
+#####
 
 
 def process_node(node, epochs, duration):
@@ -223,7 +244,7 @@ def main():
     logger.info("=" * 50)
 
     # checl is zabbix connection first
-    if not zabbix.check_zabbix_connection():
+    if not check_zabbix_connection():
         logger.error("aborting: zabbix server if not reachable")
         return
 
