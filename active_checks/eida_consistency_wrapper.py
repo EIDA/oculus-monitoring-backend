@@ -1,7 +1,7 @@
 # Copyright (C) 2026 by EIDA
 
 # /// script
-# requires-python = "==3.15"
+# requires-python = "==3.14"
 # dependencies = [
 #     "eida-consistency==0.7.1",
 #     "zabbix-utils==2.0.5",
